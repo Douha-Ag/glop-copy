@@ -1,0 +1,9 @@
+CREATE TABLE utilisateur(
+id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+nom VARCHAR(50) NOT NULL,
+prenom VARCHAR(50) NOT NULL,
+email VARCHAR(100) NOT NULL UNIQUE,
+tel VARCHAR(10),
+motDePasseHashed VARCHAR(100) NOT NULL,
+role VARCHAR(50) NOT NULL
+);

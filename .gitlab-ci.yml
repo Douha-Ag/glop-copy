@@ -1,0 +1,59 @@
+stages:
+  - build
+  - test
+  - package
+  - docker
+
+default:
+  image: eclipse-temurin:21-jdk
+  before_script:
+    - chmod +x mvnw
+  cache:
+    paths:
+      - .m2/repository
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+
+build:
+  stage: build
+  script:
+    - ./mvnw -B compile
+
+test:
+  stage: test
+  services:
+    - name: postgres:16-alpine
+      alias: postgres
+  variables:
+    POSTGRES_DB: utilisateur
+    POSTGRES_USER: shoploc
+    POSTGRES_PASSWORD: shoploc
+    SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/utilisateur"
+  script:
+    - ./mvnw -B test
+  artifacts:
+    when: always
+    reports:
+      junit: target/surefire-reports/TEST-*.xml
+
+package:
+  stage: package
+  script:
+    - ./mvnw -B package -DskipTests
+  artifacts:
+    paths:
+      - target/*.jar
+
+docker:
+  stage: docker
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    entrypoint: [""]
+  before_script: []
+  script:
+    - /kaniko/executor
+      --context "$CI_PROJECT_DIR"
+      --dockerfile "$CI_PROJECT_DIR/Dockerfile"
+      --destination "utilisateur-service:$CI_COMMIT_SHORT_SHA"
+      --no-push

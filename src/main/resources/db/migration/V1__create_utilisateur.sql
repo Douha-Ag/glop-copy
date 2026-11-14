@@ -4,6 +4,6 @@ nom VARCHAR(50) NOT NULL,
 prenom VARCHAR(50) NOT NULL,
 email VARCHAR(100) NOT NULL UNIQUE,
 tel VARCHAR(10),
-motDePasseHashed VARCHAR(100) NOT NULL,
+mot_de_passe_hashed VARCHAR(100) NOT NULL,
 role VARCHAR(50) NOT NULL
 );

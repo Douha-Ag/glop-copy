@@ -1,8 +1,10 @@
 package fr_shoploc.utilisateur.service;
 
+import fr_shoploc.utilisateur.dto.InscriptionEvent;
 import fr_shoploc.utilisateur.dto.InscriptionRecord;
 import fr_shoploc.utilisateur.entity.Utilisateur;
 import fr_shoploc.utilisateur.exception.EmailException;
+import fr_shoploc.utilisateur.kafka.UtilisateurProducer;
 import fr_shoploc.utilisateur.repository.UtilisateurRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -13,6 +15,7 @@ import org.springframework.stereotype.Service;
 public class InscriptionService {
     private final UtilisateurRepository utilisateurRepository;
     private final PasswordEncoder passwordEncoder;
+    private final UtilisateurProducer utilisateurProducer;
 
     public Utilisateur inscrire(InscriptionRecord request) {
         String email = request.email().trim().toLowerCase();
@@ -28,7 +31,9 @@ public class InscriptionService {
         utilisateur.setTel(request.tel());
         utilisateur.setMotDePasseHashed(passwordEncoder.encode(request.motDePasse()));
         utilisateur.setRole("CLIENT"); // par défaut
+        Utilisateur enregistrement = utilisateurRepository.save(utilisateur);
+        utilisateurProducer.sendMessage(new InscriptionEvent(enregistrement.getId()));
 
-        return utilisateurRepository.save(utilisateur);
+        return enregistrement;
     }
 }

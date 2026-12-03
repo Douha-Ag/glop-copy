@@ -1,8 +1,10 @@
 package fr_shoploc.utilisateur.service;
 
+import fr_shoploc.utilisateur.dto.InscriptionEvent;
 import fr_shoploc.utilisateur.dto.InscriptionRecord;
 import fr_shoploc.utilisateur.entity.Utilisateur;
 import fr_shoploc.utilisateur.exception.EmailException;
+import fr_shoploc.utilisateur.kafka.UtilisateurProducer;
 import fr_shoploc.utilisateur.repository.UtilisateurRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,6 +26,8 @@ public class InscriptionServiceTest {
     private PasswordEncoder passwordEncoder;
     @InjectMocks
     private InscriptionService inscriptionService;
+    @Mock
+    private UtilisateurProducer utilisateurProducer;
 
     private final InscriptionRecord request = new InscriptionRecord("Test", "Douha","Doha@mail.fr", "0765342100","azerty123");
     @Test
@@ -38,6 +42,7 @@ public class InscriptionServiceTest {
         assertThat(resultat.getEmail()).isEqualTo("doha@mail.fr");
         assertThat(resultat.getMotDePasseHashed()).isEqualTo("hash");
         assertThat(resultat.getRole()).isEqualTo("CLIENT");
+        verify(utilisateurProducer).sendMessage(any(InscriptionEvent.class));
     }
     @Test
     void inscrire_emailDejaUtilise_leveUneException() {
@@ -47,5 +52,6 @@ public class InscriptionServiceTest {
                 .isInstanceOf(EmailException.class);
 
         verify(utilisateurRepository, never()).save(any());
+        verify(utilisateurProducer, never()).sendMessage(any());
     }
 }

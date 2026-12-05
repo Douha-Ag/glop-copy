@@ -29,7 +29,7 @@ public class InscriptionServiceTest {
     @Mock
     private UtilisateurProducer utilisateurProducer;
 
-    private final InscriptionRecord request = new InscriptionRecord("Test", "Douha","Doha@mail.fr", "0765342100","azerty123");
+    private final InscriptionRecord request = new InscriptionRecord("Test", "Douha","Doha@mail.fr", "0765342100","azerty123", null);
     @Test
     void inscrire_creerClientAvecMotDePasseHache(){
         when(utilisateurRepository.existsByEmail("doha@mail.fr")).thenReturn(false);

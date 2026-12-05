@@ -30,7 +30,7 @@ public class InscriptionService {
         utilisateur.setEmail(email);
         utilisateur.setTel(request.tel());
         utilisateur.setMotDePasseHashed(passwordEncoder.encode(request.motDePasse()));
-        utilisateur.setRole("CLIENT"); // par défaut
+        utilisateur.setRole(request.role() == null ? "CLIENT" : request.role());
         Utilisateur enregistrement = utilisateurRepository.save(utilisateur);
         utilisateurProducer.sendMessage(new InscriptionEvent(enregistrement.getId()));
 
